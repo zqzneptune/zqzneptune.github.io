@@ -1,7 +1,7 @@
 [
     {
         "title": "The Kidney Spatial Transcriptomics Analysis",
-        "description": "A systematic re-analysis of 128 publicly available spatial-transcriptomics samples generated across five platforms",
+        "description": "Systematic re-analysis of 128 publicly available spatial transcriptomics samples across five platforms — GeoMx, Visium, Xenium, Nanostring, and MERFISH.",
         "tags": [
             "Spatial transcriptomics",
             "GeoMx",
@@ -15,7 +15,7 @@
     },
     {
         "title": "Re-Analysis of CAR T Resistance Mechanisms in the GCAR1 First-in-Human Study for Alveolar Soft Part Sarcoma",
-        "description": "A spatiotemporal computational re-analysis of the GCAR1 study datasets utilizing longitudinal single-cell RNA-seq, VDJ sequencing, and 10x Visium HD spatial transcriptomics to characterize CAR T cell dynamics, multi-checkpoint exhaustion kinetics, perivascular resistance barriers, and epitope spreading in Alveolar Soft Part Sarcoma (ASPS).",
+        "description": "Re-analysis of the GCAR1 first-in-human trial combining scRNA-seq, VDJ, and Visium HD data. Mapped CAR-T exhaustion trajectories, perivascular resistance niches, and epitope spreading in alveolar soft part sarcoma.",
         "tags": [
             "CAR-T",
             "Visium HD",
@@ -28,7 +28,7 @@
     },
     {
         "title": "Single cell RNA sequencing of vascular smooth muscle cells from atherosclerotic lesions of ApoE ko mice",
-        "description": "The primary objective of this study was to characterize cellular heterogeneity, identify distinct cell populations, and investigate cell state transitions, which define the biology of the clonally expanding smooth muscle cells (SMCs) that contribute to atherosclerotic plaques.",
+        "description": "Characterized cellular heterogeneity and cell-state transitions among clonally expanding smooth muscle cells contributing to atherosclerotic plaques in ApoE-knockout mice.",
         "tags": [
             "SMART-seq2",
             "ApoE ko mice",
@@ -38,7 +38,7 @@
     },
     {
         "title": "Transcriptomic Profiling of ATF3 Knockdown in Mouse Vascular Smooth Muscle Cells Using RNA-Seq",
-        "description": "By examining transcriptomic and secretomic changes following ATF3 knockdown in a controlled in vitro setting, the study aimed to delineate the functional consequences of reduced ATF3 expression on SMC physiology.",
+        "description": "Bulk RNA-seq analysis of transcriptomic and secretomic changes following ATF3 knockdown in vascular smooth muscle cells — mapping downstream functional consequences on SMC physiology.",
         "tags": [
             "Bulk RNA-seq",
             "Diffential Expression",
@@ -48,7 +48,7 @@
     },
     {
         "title": "Comprehensive Analysis of Single-Cell RNA Sequencing Data from Zebrafish Brain Endothelial Cells",
-        "description": "scRNA-seq data derived from photoconverted brain endothelial cells of Danio rerio (zebrafish) were analyzed to characterize cellular heterogeneity, delineate distinct cell populations, and evaluate the expression profile of the hhex gene. ",
+        "description": "scRNA-seq profiling of photoconverted brain endothelial cells in zebrafish. Delineated distinct cell populations and evaluated hhex gene expression patterns.",
         "tags": [
             "Single-cell RNA-seq",
             "Zebrafish"

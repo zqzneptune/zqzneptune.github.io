@@ -7,7 +7,7 @@
     },
     {
         "title": "Epi-Flow",
-        "description": "A unified, end-centric pipeline for processing chromatin accessibility and occupancy assays—from ATAC-seq to CUT&RUN, ChIP-seq, and beyond.",
+        "description": "Unified pipeline for chromatin accessibility and occupancy assays: ATAC-seq, CUT&RUN, ChIP-seq. Container-ready, single-command execution.",
         "tags": ["NGS", "Epigenetics", "Bash", "Workflow Automation"],
         "link": "https://zqzneptune.github.io/Epi-Flow/"
     },
@@ -25,13 +25,13 @@
     },
     {
         "title": "ShinyCITExpresso",
-        "description": "A ShinyApp for visualization and explorering Cellular Indexing of Transcriptomes and Epitopes by Sequencing (CITE-seq) data",
+        "description": "Interactive Shiny application for exploring CITE-seq data — joint visualization of surface protein and transcriptome measurements.",
         "tags": ["CITE-seq", "R", "Shiny", "Visualization"],
         "link": "https://github.com/zqzneptune/ShinyCITExpresso"
     },
     {
         "title": "SMAD",
-        "description": " R package implements statistical modelling of affinity purification–mass spectrometry (AP-MS) data to compute confidence scores to identify bona fide protein-protein interactions (PPI).",
+        "description": "R/Bioconductor package for scoring affinity purification–mass spectrometry (AP-MS) and BioID data to identify high-confidence protein-protein interactions.",
         "tags": ["R", "Network Biology", "AP-MS", "BioID", "Bioconductor"],
         "link": "https://bioconductor.org/packages/release/bioc/html/SMAD.html"
     },
@@ -43,7 +43,7 @@
     },
     {
         "title": "ExpressoGEO",
-        "description": "R package designed to simplify and automate the process GEO data",
+        "description": "R package for streamlined retrieval and preprocessing of Gene Expression Omnibus (GEO) datasets.",
         "tags": ["R", "GEO", "DNA Microarray"],
         "link": "https://github.com/zqzneptune/ExpressoGEO"
     },

@@ -28,13 +28,6 @@
     --accent-glow: rgba(13, 148, 136, 0.18);
     --accent-border: rgba(13, 148, 136, 0.25);
     
-    /* Secondary Accents */
-    --cyan-accent: #0284c7;
-    --cyan-subtle: rgba(2, 132, 199, 0.08);
-    --amber-accent: #d97706;
-    --amber-subtle: rgba(217, 119, 6, 0.08);
-    --emerald-accent: #059669;
-    
     /* Borders & Dividers */
     --border-color: #e2e8f0;
     --border-subtle: #edf2f7;
@@ -89,12 +82,6 @@ body.dark-mode {
     --accent-glow: rgba(45, 212, 191, 0.18);
     --accent-border: rgba(45, 212, 191, 0.3);
     
-    --cyan-accent: #38bdf8;
-    --cyan-subtle: rgba(56, 189, 248, 0.1);
-    --amber-accent: #fbbf24;
-    --amber-subtle: rgba(251, 191, 36, 0.1);
-    --emerald-accent: #34d399;
-    
     --border-color: #1e293b;
     --border-subtle: #141d2e;
     --border-strong: #334155;
@@ -147,7 +134,7 @@ body::before {
     height: 100%;
     background-image: 
         radial-gradient(circle at 15% 20%, var(--accent-subtle) 0%, transparent 40%),
-        radial-gradient(circle at 85% 75%, var(--cyan-subtle) 0%, transparent 40%);
+        radial-gradient(circle at 85% 75%, var(--accent-subtle) 0%, transparent 40%);
     pointer-events: none;
     z-index: -1;
     opacity: 0.7;
@@ -324,7 +311,7 @@ img {
 
 .hero {
     padding: 70px 0 60px;
-    min-height: calc(100vh - var(--header-height));
+    min-height: calc(100dvh - var(--header-height));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -1445,73 +1432,7 @@ body.dark-mode .book-cover {
     transform: translateY(-2px);
 }
 
-/* ==========================================================================
-   Scroll Down Indicator
-   ========================================================================== */
 
-.scroll-down-container {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 10;
-    transition: opacity var(--transition-base), visibility var(--transition-base);
-}
-
-.scroll-down-container.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-}
-
-.scroll-down-link {
-    cursor: pointer;
-    display: block;
-    color: var(--accent);
-    padding: 8px;
-}
-
-.double-arrow {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.double-arrow ion-icon {
-    font-size: 1.75rem;
-    margin: -10px 0;
-    opacity: 0;
-    animation: arrowScroll 2.2s infinite;
-}
-
-.double-arrow .arrow-1 {
-    animation-delay: 0s;
-}
-
-.double-arrow .arrow-2 {
-    animation-delay: 0.3s;
-}
-
-@keyframes arrowScroll {
-    0% {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-    35% {
-        opacity: 0.9;
-    }
-    70% {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-    100% {
-        opacity: 0;
-    }
-}
 
 /* ==========================================================================
    Animations & Keyframes
@@ -1577,7 +1498,7 @@ body.dark-mode .book-cover {
 @media (max-width: 868px) {
     .hero-content {
         flex-direction: column-reverse;
-        text-align: center;
+        text-align: left;
         gap: 36px;
     }
 
@@ -1585,24 +1506,24 @@ body.dark-mode .book-cover {
         width: 100%;
         display: flex;
         flex-direction: column;
-        align-items: center;
+        align-items: flex-start;
     }
 
     .hero-badge {
-        align-self: center;
+        align-self: flex-start;
     }
 
     .hero-cta-group {
-        justify-content: center;
+        justify-content: flex-start;
     }
 
     .social-links {
-        justify-content: center;
+        justify-content: flex-start;
     }
 
     .bio {
-        margin-left: auto;
-        margin-right: auto;
+        margin-left: 0;
+        margin-right: 0;
     }
 
     .hero-image {
