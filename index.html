@@ -50,6 +50,7 @@
             <div class="header-actions">
                 <nav class="navbar" id="navbar" role="navigation" aria-label="Main Navigation">
                     <a href="#about" class="nav-link">About</a>
+                    <a href="#case-studies" class="nav-link">Case Studies</a>
                     <a href="#projects" class="nav-link">Tools</a>
                     <a href="#publications" class="nav-link">Publications</a>
                 </nav>
@@ -144,6 +145,27 @@
 
         </section>
 
+        <!-- Case Studies Section -->
+        <section id="case-studies" class="section" aria-label="Deep-Dive Case Studies">
+            <div class="container">
+                <div class="section-header fade-in-up">
+                    <span class="section-eyebrow">Applied Analysis</span>
+                    <h2 class="section-title">Case Studies</h2>
+                    <p class="section-subtitle">In-depth spatiotemporal, single-cell, and transcriptomic analyses.</p>
+                </div>
+
+                <div class="filter-container fade-in-up" role="region" aria-label="Filter case studies">
+                    <ul class="filter-list" id="case-study-filters">
+                        <li class="filter-item active" data-filter="all">All</li>
+                    </ul>
+                </div>
+
+                <div class="case-studies-grid" id="case-studies-grid">
+                    <!-- Dynamic case studies injected via js/script.js -->
+                </div>
+            </div>
+        </section>
+
         <!-- Tools & Open Source Projects Section -->
         <section id="projects" class="section bg-alt" aria-label="Computational Software and Open Source Tools">
             <div class="container">
@@ -213,7 +235,6 @@
 
             <div class="footer-links">
                 <a href="#about">About</a>
-                <a href="#book">Curriculum</a>
                 <a href="#case-studies">Cases</a>
                 <a href="#projects">Tools</a>
                 <a href="#publications">Publications</a>
