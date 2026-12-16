@@ -187,6 +187,7 @@ function renderCaseStudies(filter = 'all') {
         card.innerHTML = `
             <div class="case-study-content">
                 <div class="card-tags">
+                    ${study.date ? `<span class="tag tag-accent">${study.date}</span>` : ''}
                     ${(study.tags || []).map(tag => {
                         const isKeyTag = ['Visium HD', 'CAR-T', 'Spatial transcriptomics', 'Single-cell RNA-seq'].includes(tag);
                         return `<span class="tag ${isKeyTag ? 'tag-accent' : ''}">${tag}</span>`;

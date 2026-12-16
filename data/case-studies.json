@@ -1,5 +1,17 @@
 [
     {
+        "title": "Why Virtual-Cell Leaderboards Disagree: Auditing Unseen-Context Perturbation Benchmarks",
+        "date": "2026-12-16",
+        "description": "Technical digest across six multi-context perturbation atlases showing how same-sample ceilings, control-pool noise (CSD: E = R + N + T), low-power shrinkage collapse, and cell aggregation shape benchmark scores, paired with purbt-audit.",
+        "tags": [
+            "Single-cell RNA-seq",
+            "Perturbation",
+            "Benchmarking",
+            "Python"
+        ],
+        "link": "cases/purbt-audit/index.html"
+    },
+    {
         "title": "The Kidney Spatial Transcriptomics Analysis",
         "description": "Systematic re-analysis of 128 publicly available spatial transcriptomics samples across five platforms — GeoMx, Visium, Xenium, Nanostring, and MERFISH.",
         "tags": [

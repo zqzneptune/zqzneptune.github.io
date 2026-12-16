@@ -1,5 +1,11 @@
 [
     {
+        "title": "Purbt-Audit",
+        "description": "Pre-ranking audit toolkit for unseen-context single-cell perturbation benchmarks: positive-control ceilings, Context-Shift Decomposition (CSD), summary-scale sensitivity, and cell-depth design grids.",
+        "tags": ["Single-Cell", "Python", "Benchmarking", "Perturbation"],
+        "link": "https://github.com/zqzneptune/Purbt-Audit"
+    },
+    {
         "title": "SpatialRenal",
         "description": "A collection of high-resolution spatial data from the kidney, supporting detailed analysis of renal structure, cellular organization, and molecular biology.",
         "tags": ["Spatial Transcriptomics", "Kidney", "Single-Cell", "Bioinformatics"],
