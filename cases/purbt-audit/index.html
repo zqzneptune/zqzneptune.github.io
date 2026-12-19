@@ -13,27 +13,28 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Why Virtual-Cell Leaderboards Disagree: Auditing Unseen-Context Perturbation Benchmarks | Dr. Qingzhou Zhang</title>
+    <title>Mind the Gap: How Controls, Cell Counts, and Score Definitions Shape Perturbation Benchmarks | Dr. Qingzhou Zhang</title>
     <meta name="description"
-        content="A concise technical digest on how same-sample ceilings, control-pool noise, and cell aggregation choices distort unseen-context single-cell perturbation benchmarks, paired with the open-source purbt-audit toolkit.">
+        content="Notes from an evidence-based audit across six multi-context perturbation atlases: how half-cell ceilings, shared control noise, and aggregation scale move virtual-cell leaderboards, paired with purbt-audit.">
 
     <!-- Open Graph / Meta -->
     <meta property="og:type" content="article">
     <meta property="article:published_time" content="2026-12-16">
     <meta name="date" content="2026-12-16">
-    <meta property="og:title" content="Why Virtual-Cell Leaderboards Disagree: Auditing Unseen-Context Perturbation Benchmarks">
-    <meta property="og:description" content="Across six multi-context perturbation atlases, control-pool noise drives 60.8% to 75.0% of per-context shift energy and same-sample ceilings inflate calibrated scores above biological replicates.">
+    <meta property="og:title" content="Mind the Gap: How Controls, Cell Counts, and Score Definitions Shape Perturbation Benchmarks">
+    <meta property="og:description" content="A plain-spoken audit note across six perturbation atlases showing why leaderboard rankings often track benchmark geometry rather than biological generalization.">
     <meta property="og:image" content="figures/figure_1.png">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      "headline": "Why Virtual-Cell Leaderboards Disagree: Inside the Unseen-Context Yardstick",
+      "headline": "Mind the Gap: How Controls, Cell Counts, and Score Definitions Shape Perturbation Benchmarks",
       "author": {
         "@type": "Person",
         "name": "Qingzhou Zhang"
       },
       "datePublished": "2026-12-16",
+      "dateModified": "2026-12-18",
       "url": "https://zqzneptune.github.io/cases/purbt-audit/"
     }
     </script>
@@ -64,34 +65,31 @@
             padding: 0 1.5rem;
         }
 
-        .breadcrumb {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            font-family: 'Geist Mono', monospace;
-            font-size: 0.82rem;
-            color: var(--accent);
-            margin-bottom: 1.25rem;
-        }
-
-        .breadcrumb:hover {
-            color: var(--accent-hover);
-        }
-
         .guide-title {
-            font-size: clamp(1.95rem, 4vw, 2.7rem);
+            font-size: clamp(2.05rem, 4.4vw, 2.9rem);
             font-weight: 800;
-            line-height: 1.15;
-            letter-spacing: -0.025em;
+            line-height: 1.12;
+            letter-spacing: -0.028em;
             color: var(--text-primary);
-            margin-bottom: 1rem;
+            margin-bottom: 1.05rem;
+        }
+
+        .guide-title .title-sub {
+            display: block;
+            font-size: clamp(1.15rem, 2.2vw, 1.48rem);
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: -0.015em;
+            margin-top: 0.45rem;
+            line-height: 1.35;
         }
 
         .guide-lead {
-            font-size: 1.12rem;
+            font-size: 1.08rem;
             color: var(--text-secondary);
             max-width: 780px;
-            margin-bottom: 1.5rem;
+            line-height: 1.72;
+            margin-bottom: 1rem;
         }
 
         .guide-meta {
@@ -99,7 +97,7 @@
             flex-wrap: wrap;
             gap: 0.65rem;
             align-items: center;
-            margin-bottom: 1.75rem;
+            margin: 1.35rem 0 1.5rem;
         }
 
         .meta-pill {
@@ -148,40 +146,87 @@
             transform: translateY(-1px);
         }
 
-        .stat-strip {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-            gap: 0.95rem;
-            margin-top: 2rem;
+        .toc-strip {
+            display: none;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            margin-top: 1.75rem;
         }
 
-        .stat-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 1.05rem 1.15rem;
-            box-shadow: var(--shadow-xs);
-        }
-
-        .stat-card .num {
-            display: block;
+        .toc-link {
             font-family: 'Geist Mono', monospace;
-            font-size: 1.45rem;
-            font-weight: 700;
-            color: var(--accent);
-            line-height: 1.2;
-            margin-bottom: 0.3rem;
+            font-size: 0.78rem;
+            padding: 0.32rem 0.7rem;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
         }
 
-        .stat-card .label {
-            font-size: 0.84rem;
-            color: var(--text-secondary);
-            line-height: 1.45;
+        .toc-link:hover,
+        .toc-link.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-subtle);
+        }
+
+        /* Fixed left-side TOC with scroll-spy highlight */
+        .side-toc {
+            position: fixed;
+            top: 108px;
+            left: max(1.1rem, calc((100vw - 920px) / 2 - 216px));
+            width: 190px;
+            z-index: 25;
+            padding: 0.25rem 0;
+        }
+
+        .side-toc-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .side-toc-link {
+            display: block;
+            padding: 0.38rem 0.75rem 0.38rem 0.85rem;
+            margin-left: -1px;
+            border-left: 2px solid transparent;
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.75rem;
+            line-height: 1.38;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .side-toc-link:hover {
+            color: var(--text-primary);
+            border-left-color: var(--border-strong);
+        }
+
+        .side-toc-link.active {
+            color: var(--accent);
+            border-left-color: var(--accent);
+            background: var(--accent-subtle);
+            font-weight: 600;
+        }
+
+        @media (max-width: 1320px) {
+            .side-toc {
+                display: none;
+            }
+
+            .toc-strip {
+                display: flex;
+            }
         }
 
         .guide-section {
             padding: 2.75rem 0;
             border-bottom: 1px solid var(--border-subtle);
+            scroll-margin-top: 84px;
         }
 
         .guide-section:last-of-type {
@@ -189,38 +234,106 @@
         }
 
         .guide-eyebrow {
-            display: block;
+            display: inline-block;
             font-family: 'Geist Mono', monospace;
-            font-size: 0.78rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
             color: var(--accent);
-            margin-bottom: 0.45rem;
+            background: var(--accent-subtle);
+            border: 1px solid var(--accent-border);
+            border-radius: var(--radius-full);
+            padding: 0.18rem 0.62rem;
+            margin-bottom: 0.65rem;
         }
 
         .guide-section h2 {
-            font-size: 1.65rem;
+            font-size: 1.62rem;
             font-weight: 700;
             color: var(--text-primary);
-            margin-bottom: 1rem;
+            margin-bottom: 0.95rem;
             letter-spacing: -0.015em;
+            line-height: 1.25;
         }
 
         .guide-section h3 {
-            font-size: 1.12rem;
+            font-size: 1.06rem;
             font-weight: 700;
             color: var(--text-primary);
-            margin: 1.5rem 0 0.5rem;
+            margin: 1.35rem 0 0.45rem;
         }
 
         .guide-section p {
             color: var(--text-secondary);
+            line-height: 1.72;
             margin-bottom: 1rem;
         }
 
+        /* Inline highlighted terms with hover/focus tooltip */
+        .term-tip {
+            position: relative;
+            display: inline;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--accent-subtle);
+            border-bottom: 1.5px dashed var(--accent);
+            border-radius: 3px;
+            padding: 0 0.22rem;
+            cursor: help;
+            outline: none;
+        }
+
+        .term-tip::after {
+            content: attr(data-tip);
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 9px);
+            transform: translateX(-50%) translateY(4px);
+            width: min(290px, 76vw);
+            padding: 0.62rem 0.8rem;
+            border-radius: 8px;
+            background: #0f172a;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 400;
+            line-height: 1.48;
+            text-align: left;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.16s ease, transform 0.16s ease;
+            z-index: 40;
+        }
+
+        .term-tip::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 3px);
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #0f172a;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.16s ease;
+            z-index: 41;
+        }
+
+        .term-tip:hover::after,
+        .term-tip:focus-visible::after,
+        .term-tip:hover::before,
+        .term-tip:focus-visible::before {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
         .figure-frame {
-            margin: 1.5rem 0 0.75rem;
+            margin: 1.35rem 0 0.7rem;
             padding: 0.85rem;
             background: #ffffff;
             border: 1px solid var(--border-color);
@@ -237,10 +350,51 @@
         }
 
         .figure-caption {
-            font-size: 0.87rem;
+            font-size: 0.86rem;
             color: var(--text-muted);
-            margin: 0.6rem 0 1.25rem;
+            margin: 0.5rem 0 1.25rem;
             line-height: 1.55;
+        }
+
+        .panel-list {
+            margin: 0.4rem 0 1.15rem;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .panel-list li {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            column-gap: 0.72rem;
+            align-items: start;
+            padding: 0.72rem 0.95rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .panel-list li .p-badge {
+            min-width: 1.55rem;
+            height: 1.45rem;
+            padding: 0 0.42rem;
+            margin-top: 0.14rem;
+            border-radius: 5px;
+            background: var(--accent-subtle);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .formula-box {
@@ -248,11 +402,11 @@
             border: 1px solid var(--border-color);
             border-left: 3px solid var(--accent);
             border-radius: var(--radius-sm);
-            padding: 1rem 1.25rem;
-            margin: 1.15rem 0;
+            padding: 0.95rem 1.2rem;
+            margin: 1.1rem 0;
             font-family: 'Geist Mono', monospace;
-            font-size: 0.88rem;
-            line-height: 1.75;
+            font-size: 0.86rem;
+            line-height: 1.72;
             color: var(--text-primary);
             overflow-x: auto;
         }
@@ -273,8 +427,8 @@
         .checklist-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-            gap: 0.95rem;
-            margin-top: 1.25rem;
+            gap: 0.9rem;
+            margin-top: 1.15rem;
         }
 
         @media (max-width: 520px) {
@@ -287,7 +441,7 @@
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-md);
-            padding: 1.05rem 1.15rem;
+            padding: 1rem 1.1rem;
             display: flex;
             gap: 0.85rem;
             align-items: flex-start;
@@ -302,7 +456,7 @@
             border: 1px solid var(--accent-border);
             color: var(--accent);
             font-family: 'Geist Mono', monospace;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -311,14 +465,14 @@
         }
 
         .check-body h3 {
-            margin: 0 0 0.28rem;
-            font-size: 0.98rem;
+            margin: 0 0 0.25rem;
+            font-size: 0.96rem;
         }
 
         .check-body p {
             margin: 0;
-            font-size: 0.87rem;
-            line-height: 1.55;
+            font-size: 0.86rem;
+            line-height: 1.52;
         }
 
         pre.code-block {
@@ -326,12 +480,12 @@
             color: #e2e8f0;
             border: 1px solid #1e293b;
             border-radius: var(--radius-md);
-            padding: 1.15rem 1.25rem;
+            padding: 1.1rem 1.2rem;
             overflow-x: auto;
             font-family: 'Geist Mono', monospace;
             font-size: 0.84rem;
             line-height: 1.65;
-            margin: 1rem 0 1.25rem;
+            margin: 1rem 0 1.2rem;
         }
 
         pre.code-block code {
@@ -345,36 +499,140 @@
             background: var(--accent-subtle);
             border: 1px solid var(--accent-border);
             border-radius: var(--radius-md);
-            padding: 1.05rem 1.25rem;
-            margin: 1.25rem 0;
+            padding: 1rem 1.2rem;
+            margin: 1.2rem 0 0.4rem;
             font-size: 0.94rem;
             color: var(--text-primary);
+            line-height: 1.6;
         }
 
         .callout strong {
             color: var(--accent);
         }
 
-        .toc-strip {
+        .share-box {
+            margin-top: 1.65rem;
+            padding: 1.1rem 1.2rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+        }
+
+        .share-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.55rem;
-            margin-top: 1.25rem;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.7rem;
         }
 
-        .toc-link {
-            font-family: 'Geist Mono', monospace;
-            font-size: 0.78rem;
-            padding: 0.32rem 0.7rem;
+        .share-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .share-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.36rem 0.78rem;
             border-radius: var(--radius-full);
-            border: 1px solid var(--border-color);
-            background: var(--bg-surface);
-            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
         }
 
-        .toc-link:hover {
+        .copy-btn:hover {
             border-color: var(--accent);
             color: var(--accent);
+        }
+
+        .copy-btn.copied {
+            border-color: var(--accent);
+            background: var(--accent-subtle);
+            color: var(--accent);
+        }
+
+        .cite-text {
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.62rem 0.82rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .series-box {
+            margin-top: 1.35rem;
+            padding: 1.1rem 1.2rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+        }
+
+        .series-header {
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            margin-bottom: 0.6rem;
+        }
+
+        .series-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.65rem;
+        }
+
+        .series-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.68rem 0.82rem;
+        }
+
+        .series-item.current {
+            border-color: var(--accent-border);
+            background: var(--accent-subtle);
+        }
+
+        .series-num {
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .series-name {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 0.14rem;
+            line-height: 1.38;
+        }
+
+        .series-status {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.18rem;
         }
     </style>
 </head>
@@ -410,23 +668,38 @@
     </header>
 
     <main id="main-content">
+        <!-- Fixed Left TOC (desktop) -->
+        <aside class="side-toc" aria-label="On this page">
+            <ul class="side-toc-list">
+                <li><a href="#s1" class="side-toc-link active" data-section="s1">01. The Gap</a></li>
+                <li><a href="#s2" class="side-toc-link" data-section="s2">02. Offsets &amp; Scale</a></li>
+                <li><a href="#s3" class="side-toc-link" data-section="s3">03. Control Noise</a></li>
+                <li><a href="#s4" class="side-toc-link" data-section="s4">04. Inflation vs Collapse</a></li>
+                <li><a href="#s5" class="side-toc-link" data-section="s5">05. No Free Fix</a></li>
+                <li><a href="#s6" class="side-toc-link" data-section="s6">06. Checklist</a></li>
+                <li><a href="#quickstart" class="side-toc-link" data-section="quickstart">07. Code</a></li>
+            </ul>
+        </aside>
+
         <!-- Hero -->
         <section class="guide-hero">
             <div class="guide-container">
-                <a href="../../index.html#case-studies" class="breadcrumb">
-                    <ion-icon name="arrow-back-outline"></ion-icon>
-                    <span>Back to Portfolio</span>
-                </a>
+                <h1 class="guide-title">
+                    Mind the Gap
+                    <span class="title-sub">How controls, cell counts, and score definitions quietly bend perturbation benchmarks</span>
+                </h1>
 
-                <h1 class="guide-title">Why Virtual-Cell Leaderboards Disagree: Inside the Unseen-Context Yardstick</h1>
                 <p class="guide-lead">
-                    Predicting how an untested cell line, primary cell type, or donor responds to a known drug or cytokine is the core translational promise of virtual-cell modeling. A systematic audit across six multi-context perturbation atlases shows that leaderboard rankings often reflect benchmark geometry (same-sample ceilings, control-pool noise, and cell-aggregation scale) more than true biological generalization.
+                    Every week another virtual-cell paper drops with a shiny leaderboard, and every month two benchmarks reach completely opposite conclusions on the same question. Before blaming the models, I wanted to inspect the ruler.
+                </p>
+                <p class="guide-lead">
+                    So I went down a rabbit hole across six multi-context perturbation atlases (drugs, cytokines, CRISPRi). Long story short: the gap between a convenient proxy control and an independent biological repeat is not a tiny rounding error. Sometimes it is big enough to let a dead-simple linear baseline outscore an actual wet-lab repeat. Here are my field notes from that audit, built around the five figures that changed how I read every benchmark table.
                 </p>
 
                 <div class="guide-meta">
-                    <span class="meta-pill accent">Technical Digest</span>
-                    <span class="meta-pill"><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon><time datetime="2026-12-16">Published December 16, 2026</time></span>
-                    <span class="meta-pill">6 Multi-Context Atlases</span>
+                    <span class="meta-pill accent">Audit Notes #01</span>
+                    <span class="meta-pill"><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon><time datetime="2026-12-16">December 16, 2026</time></span>
+                    <span class="meta-pill">~5 min read</span>
                     <span class="meta-pill">purbt-audit v0.2.0 · MIT</span>
                 </div>
 
@@ -437,174 +710,198 @@
                     </a>
                     <a href="#quickstart" class="btn-secondary">
                         <ion-icon name="terminal-outline"></ion-icon>
-                        <span>10-Second Audit Demo</span>
+                        <span>Run the 10s Demo</span>
                     </a>
                 </div>
 
-                <div class="stat-strip" role="region" aria-label="Key Audit Findings">
-                    <div class="stat-card">
-                        <span class="num">+0.182 / +0.158</span>
-                        <span class="label">Half-cell DRF ceiling inflation over a biological replicate in Tahoe-100M (WMSE / NIR)</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="num">51% to 54%</span>
-                        <span class="label">Share of context-specific LS gain supplied by a constant per-line offset across probes</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="num">60.8% / 75.0%</span>
-                        <span class="label">Per-context shift energy traced to control-pool noise in Tahoe-100M and Parse 10M</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="num">0 / Grid</span>
-                        <span class="label">Operating points in a 2D (treated, control) cell grid meeting noise, power, and calibration together</span>
-                    </div>
-                </div>
-
-                <nav class="toc-strip" aria-label="Article sections">
-                    <a href="#ceiling-paradox" class="toc-link">01. Ceiling &amp; Paradox</a>
-                    <a href="#offset-trap" class="toc-link">02. Constant Offsets &amp; Scale</a>
-                    <a href="#csd" class="toc-link">03. Control-Pool Noise (CSD)</a>
-                    <a href="#cross-modal" class="toc-link">04. Inflation vs Collapse</a>
-                    <a href="#no-shortcut" class="toc-link">05. Why Shortcuts Fail</a>
-                    <a href="#checklist" class="toc-link">06. 10-Item Checklist</a>
-                    <a href="#quickstart" class="toc-link">07. Quickstart</a>
+                <nav class="toc-strip" aria-label="Sections">
+                    <a href="#s1" class="toc-link" data-section="s1">01. The Gap</a>
+                    <a href="#s2" class="toc-link" data-section="s2">02. Offsets &amp; Scale</a>
+                    <a href="#s3" class="toc-link" data-section="s3">03. Control Noise</a>
+                    <a href="#s4" class="toc-link" data-section="s4">04. Inflation vs Collapse</a>
+                    <a href="#s5" class="toc-link" data-section="s5">05. No Free Fix</a>
+                    <a href="#s6" class="toc-link" data-section="s6">06. Checklist</a>
+                    <a href="#quickstart" class="toc-link" data-section="quickstart">07. Code</a>
                 </nav>
             </div>
         </section>
 
-        <!-- Section 1: Ceiling & Paradox -->
-        <section id="ceiling-paradox" class="guide-section">
+        <!-- Section 01 -->
+        <section id="s1" class="guide-section">
             <div class="guide-container">
-                <span class="guide-eyebrow">01 / Finding One</span>
-                <h2>Same-sample ceilings inflate the scale and trigger a replicate paradox</h2>
+                <span class="guide-eyebrow">01</span>
+                <h2>When you split one plate in half, you are grading on a rigged curve</h2>
                 <p>
-                    Most perturbation audits to date have focused on predicting unseen genetic perturbations inside a known cell line. Moving to <strong>unseen-context</strong> prediction changes the geometry completely: most of a drug or cytokine response is shared across cell lines, leaving a small, noisy context-specific residual anchored above the training-context mean.
+                    Predicting a drug response in an <strong>unseen cell line</strong> (or unseen primary cell type, or unseen donor) is a much meaner game than predicting a new gene knockout inside a line you already trained on. Most of a perturbation response is shared across contexts, so the model is really being graded on a thin, noisy context-specific sliver sitting on top of the training average.
                 </p>
                 <p>
-                    Because many large screens lack independent biological replicates, calibrated metrics often construct an upper anchor (ceiling) by splitting the scored sample's cells into two halves. On the designated biological replicate plates of Tahoe-100M (4,471 line-by-drug-dose records across 49 cell lines and 91 compounds), replacing that half-cell ceiling with the true biological replicate plate reveals a substantial gap: even after gene-wise statistical shrinkage (interpolation), the half-cell control inflates Dynamic Range Fraction (DRF) by <strong>+0.182 on WMSE</strong> and <strong>+0.158 on NIR</strong>, reproducing across all 25 random cell-splitting seeds. Without interpolation, the gap more than doubles (+0.438 WMSE, +0.513 NIR).
-                </p>
-                <p>
-                    Replacing the inflated ceiling with the biological replicate immediately exposes a sharper paradox: on the uncentered line-specific score (LS), a simple per-drug linear ridge regression (0.181) outscores the independent biological replicate plate itself (0.145). A linear model that never saw the held-out cell lines should not beat a biological repeat of the same experiment, pointing directly to a structural artifact in the LS target.
+                    Because the target signal is small, the upper anchor on your leaderboard matters enormously. To test how reliable standard scoring actually is, I pulled the designated biological replicate plates from Tahoe-100M (4,471 line-by-drug-dose records across 49 cell lines and 91 compounds). That gave me a rare controlled experiment: I could compute the exact same benchmark using a convenient same-sample proxy ceiling and using an independent wet-lab repeat plate, then compare the two side by side.
                 </p>
 
                 <div class="figure-frame">
-                    <img src="figures/figure_1.png" alt="Figure 1: Audit design comparing half-cell and biological-replicate ceilings in Tahoe-100M, DRF inflation across 25 cell-splitting seeds, and the LS replicate-plate paradox." loading="lazy">
+                    <img src="figures/figure_1.png" alt="Figure 1: Half-cell versus biological-replicate control construction, DRF values, half-minus-replicate gap, and the LS replicate paradox in Tahoe-100M." loading="lazy">
                 </div>
                 <p class="figure-caption">
-                    <strong>Figure 1.</strong> Same-sample half-cell controls systematically sit above independent biological replicates on calibrated WMSE and NIR across 25 splitting seeds, while uncentered LS allows a linear baseline to outscore the biological replicate plate.
+                    <strong>Figure 1.</strong> Building the ceiling from a same-sample split vs. a real repeat plate in Tahoe-100M (4,471 line-by-drug-dose records, 49 cell lines, 91 compounds).
+                </p>
+
+                <ul class="panel-list">
+                    <li><span class="p-badge">a</span><div><strong>Why the setup creates two failure regimes:</strong> Most calibrated benchmarks put models on a <span class="term-tip" tabindex="0" data-tip="Dynamic Range Fraction (DRF): rescales a raw metric so 0 is a naive baseline (the drug mean) and 1 is a positive-control ceiling.">DRF</span> yardstick between a naive floor (0, the training drug mean) and an upper ceiling (1, a positive control). Without a second plate, people often build a <span class="term-tip" tabindex="0" data-tip="Half-cell ceiling: splitting one treated well's cells 50/50 to act as both ground truth and 'repeat'. Same well, same DMSO control pool.">half-cell ceiling</span> by splitting the scored well's cells 50/50. The problem is obvious once you draw it: the split shares the exact same well and the exact same DMSO control pool. With adequate statistical power, that shared variance inflates the ceiling above a real replicate; with shallow power, shrinkage pushes both controls back down to zero and hides the bias.</div></li>
+                    <li><span class="p-badge">b</span><div><strong>The red dots float above the blue dots everywhere:</strong> Running both controls across 25 random cell-splitting seeds, the half-cell control sits well above the independent replicate plate on both <span class="term-tip" tabindex="0" data-tip="Weighted Mean Squared Error (WMSE): squared expression error weighted toward genes with stronger perturbation effects. Lower raw error is better; higher DRF is better.">WMSE</span> and <span class="term-tip" tabindex="0" data-tip="Normalized Inverse Rank (NIR): checks whether predicted perturbation vectors rank closest to their matching ground-truth vectors.">NIR</span>, whether shrinkage is turned on or off.</div></li>
+                    <li><span class="p-badge">c</span><div><strong>Mind the gap:</strong> Subtracting the biological replicate from the half-cell control gives the calibration gap directly. Even after <span class="term-tip" tabindex="0" data-tip="Interpolation (shrinkage): multiplying a metric toward the floor by (1 - P_adj) so statistically insignificant genes do not blow up the score.">interpolation</span>, the gap sits far above the dashed <code>0.05</code> line at <strong>+0.182 on WMSE</strong> and <strong>+0.158 on NIR</strong>, reproducing in every single one of the 25 random seeds. Without interpolation, the gap more than doubles to <strong>+0.438</strong> on WMSE and <strong>+0.513</strong> on NIR.</div></li>
+                    <li><span class="p-badge">d</span><div><strong>Wait, why did ridge regression beat a wet-lab repeat?</strong> When I swapped the inflated ceiling for the real replicate plate, a much stranger bug popped up on the uncentered <span class="term-tip" tabindex="0" data-tip="Line-Specific score (LS): correlation on the residual left after subtracting each drug's cross-line average.">LS</span> target. A simple per-drug linear ridge regression (<code>0.181</code>) outscored the independent biological replicate plate itself (<code>0.145</code>). A linear model that never saw the held-out cell lines should not beat an actual repeat of the same experiment.</div></li>
+                </ul>
+
+                <p>
+                    That paradox told me the problem wasn't just in the ceiling. Something inside the <strong>LS scoring target itself</strong> was letting a simple baseline collect points a real repeat couldn't match. So the obvious next step was to open up the ground-truth residual and see what was actually hiding inside it.
                 </p>
             </div>
         </section>
 
-        <!-- Section 2: Constant Offsets & Aggregation Scale -->
-        <section id="offset-trap" class="guide-section">
+        <!-- Section 02 -->
+        <section id="s2" class="guide-section">
             <div class="guide-container">
-                <span class="guide-eyebrow">02 / Finding Two</span>
-                <h2>Half of context-specific score gains come from a drug-blind line offset</h2>
+                <span class="guide-eyebrow">02</span>
+                <h2>Half the "context-specific" gain didn't even know which drug it was</h2>
                 <p>
-                    Inspecting the ground-truth residual scored by LS explains the paradox. Subtracting each drug's cross-line average removes shared perturbation effects, but leaves any shift constant across all drugs within a given cell line untouched. In Tahoe-100M, <strong>28.1%</strong> of the squared truth residual resides in this per-line mean vector. A single constant vector per cell line achieves an uncentered LS of 0.114, and a drug-blind oracle offset reaches 0.300, beating the plain replicate plate (0.241).
+                    To figure out how a linear baseline beat a biological repeat, I decomposed the exact residual vector that LS rewards. Subtracting each drug's cross-line average removes the shared perturbation signature, which sounds clean on paper. What it leaves behind, though, is any shift that happens to stay <strong>constant across all drugs</strong> inside a given cell line.
                 </p>
                 <p>
-                    Subtracting each context's mean residual before computing correlation (<strong>centered LS</strong>) resolves the inversion immediately: the constant line template drops to exactly 0.000, per-drug ridge falls from 0.181 to 0.100, and the biological replicate (0.113) regains its rightful position above the linear baseline. Across closed-form probes built from untreated baseline expression, PCA, and frozen single-cell foundation-model embeddings, <strong>51.5% to 54.3%</strong> of uncentered LS gains over the drug mean stem from this per-line offset rather than drug-specific accuracy, and every compressed or pretrained representation scores below raw baseline expression on LS, centered LS, and NIR.
-                </p>
-                <p>
-                    End-to-end generative single-cell predictors reveal a second scoring trap: <strong>summary-scale sensitivity</strong>. Averaging predicted single cells on the linear expression scale before taking a log fold change allows rare extreme cells to blow up squared error (WMSE 2.340 in retrained folds and 1.327 in a released checkpoint). Switching to log-scale cell averaging cuts WMSE to 0.520 and 0.48 respectively, dramatically altering leaderboard standing without changing a single model weight.
+                    In Tahoe-100M, that constant per-line mean vector carries a whopping <strong>28.1%</strong> of the squared truth residual. If you test a drug-blind oracle offset (zero knowledge of compound identity), it hits <code>0.300</code> on uncentered LS, actually beating the plain replicate plate (<code>0.241</code>). I then checked whether standard linear probes built from untreated baseline expression, PCA, and frozen pretrained embeddings were secretly riding that same offset, and also audited how end-to-end generative predictors behave when you aggregate their predicted single cells.
                 </p>
 
                 <div class="figure-frame">
-                    <img src="figures/figure_2.png" alt="Figure 2: Context centering, linear probes across untreated baseline expression and pretrained single-cell representations, paired contrasts, and linear-mean versus log-mean aggregation shifts in generative perturbation models." loading="lazy">
+                    <img src="figures/figure_2.png" alt="Figure 2: Uncentered versus centered residuals, linear probes across baseline expression and pretrained embeddings, paired contrasts, and linear-mean versus log-mean aggregation." loading="lazy">
                 </div>
                 <p class="figure-caption">
-                    <strong>Figure 2.</strong> Context centering removes drug-blind per-line offsets, exposes how untreated-cell representations compare against raw baseline expression, and highlights how linear versus log-scale cell aggregation reshapes generative model scores.
+                    <strong>Figure 2.</strong> Peeling off the per-line offset turns the leaderboard upside down, and switching one aggregation function moves WMSE by 3x to 4x.
+                </p>
+
+                <ul class="panel-list">
+                    <li><span class="p-badge">a</span><div><strong>The cartoon version (and the fix):</strong> Take three drugs in the same cell line, average their residuals across drugs, and you get a single per-line vector <code>s(c)</code>. That lone template scores <code>0.114</code> on uncentered LS without knowing a single thing about drug chemistry. Subtract it before scoring (<span class="term-tip" tabindex="0" data-tip="Centered LS: subtracts each context's mean residual across perturbations before computing correlation, forcing models to get drug-by-context interactions right.">centered LS</span>), and the freebie drops to literally <code>0.000</code>. Back in Figure 1d, per-drug ridge fell from <code>0.181</code> to <code>0.100</code>, and the real biological replicate (<code>0.113</code>) immediately sat back on top where it belongs.</div></li>
+                    <li><span class="p-badge">b</span><div><strong>51% to 54% evaporates on contact:</strong> Compare the grey bars (uncentered LS) with the green bars (centered LS) across closed-form linear probes built from raw baseline expression, PCA, and the pretrained single-cell embeddings labeled in the plot. Across every single probe, <strong>51.5% to 54.3%</strong> of its apparent LS gain over the drug mean came from predicting that drug-blind per-line offset, not from drug-specific accuracy.</div></li>
+                    <li><span class="p-badge">c</span><div><strong>Boring raw expression holds up surprisingly well:</strong> Looking at paired contrasts across both replicate plates (Plate 6 and Plate 14), every compressed or pretrained representation actually scored below plain untreated baseline expression on centered LS, uncentered LS, WMSE, and NIR. Adding complexity didn't buy better cross-line generalization once the target was checked properly.</div></li>
+                    <li><span class="p-badge">d &amp; e</span><div><strong>One line of code, 4x error swing:</strong> Checking end-to-end generative single-cell predictors uncovered a completely separate leaderboard trap: summary-scale sensitivity. Averaging predicted single cells on the <em>linear</em> expression scale before taking a log fold change lets a few extreme cells blow up squared error to WMSE <code>2.340</code> (retrained folds, <strong>d</strong>) and <code>1.327</code> (released checkpoint, <strong>e</strong>). Switching to <em>log-scale</em> cell averaging (the dashed horizontal line) cuts WMSE straight down to <code>0.520</code> and <code>0.48</code> without changing a single model weight.</div></li>
+                </ul>
+
+                <p>
+                    At this point, the obvious devil's-advocate question came up: okay, models get half their uncentered LS credit from a constant per-line offset, <em>but what if that offset is real biology?</em> Maybe some cell lines genuinely react more strongly to stress than others, so rewarding it is fair game. To answer that honestly, I needed to figure out where that per-line shift energy physically comes from.
                 </p>
             </div>
         </section>
 
-        <!-- Section 3: CSD -->
-        <section id="csd" class="guide-section">
+        <!-- Section 03 -->
+        <section id="s3" class="guide-section">
             <div class="guide-container">
-                <span class="guide-eyebrow">03 / Finding Three</span>
-                <h2>Context-Shift Decomposition traces most per-line shift energy to control noise</h2>
+                <span class="guide-eyebrow">03</span>
+                <h2>Why does a cell line shift for every drug? Blame the shared control pool</h2>
                 <p>
-                    Whether rewarding a per-line offset is scientifically defensible depends on what physically generates it. Because every perturbation record in a context is divided by that context's shared control pool (DMSO or PBS), any sampling error or plate drift in the control cells broadcasts identically into every perturbation of that context.
+                    Think about how every perturbation log fold change in a context is computed: you take the treated cells for Drug 1, Drug 2, all the way to Drug <em>k</em>, and you subtract the <strong>exact same control pool</strong> (DMSO for small molecules, PBS for cytokines). That means any sampling noise or plate drift sitting inside those untreated control cells gets copy-pasted identically into every single perturbation of that cell line.
                 </p>
                 <p>
-                    <strong>Context-Shift Decomposition (CSD)</strong> partitions the total per-context shift energy (<code>E</code>) across two replicate units into an exact three-way identity:
+                    To separate real reproducible biology from shared-control artifacts without guessing, I wrote down an exact three-way accounting identity called <span class="term-tip" tabindex="0" data-tip="Context-Shift Decomposition (CSD): partitions total per-context shift energy (E) across two replicate units into reproducible signal (R), control-pool noise (N), and treated remainder (T).">CSD</span>. Applied across two independent replicate units, it partitions 100% of the per-context shift energy (<code>E</code>) cleanly with zero leftover slop, and then tells you how much of that energy any model could ever hope to learn out-of-sample.
                 </p>
 
                 <div class="formula-box">
-                    <strong>E = R + N + T</strong>                    <span class="comment"># exact per context and pooled across contexts</span><br>
+                    <strong>E = R + N + T</strong>                    <span class="comment"># exact per context and pooled</span><br>
                     R / E                              <span class="comment"># reproducible shift bound across independent units</span><br>
-                    N / E  (N = N_samp + N_excess)     <span class="comment"># control-pool noise (finite-cell sampling + batch drift)</span><br>
+                    N / E  (N = N_samp + N_excess)     <span class="comment"># shared control noise (finite cells + batch drift)</span><br>
                     T / E                              <span class="comment"># remaining unit-specific treated variation</span>
                 </div>
 
-                <p>
-                    Applying CSD across multi-context atlases shows that unobservable control-pool noise dominates large screens: in Tahoe-100M, scored-plate DMSO noise accounts for <strong>60.8%</strong> of total shift energy (47.3% from finite-cell sampling alone), bounding any reproducible cross-plate shift to at most <strong>29.9%</strong>. In the Parse 10M primary human PBMC cytokine atlas, PBS control noise accounts for <strong>75.0%</strong> of shift energy, leaving only <strong>17.4%</strong> reproducible across donors. Even that reproducible minority shows zero FDR-significant Hallmark pathway enrichments and primarily reflects baseline cell-identity markers and generic stress programs rather than on-target pharmacology.
-                </p>
-
                 <div class="figure-frame">
-                    <img src="figures/figure_3.png" alt="Figure 3: Exact Context-Shift Decomposition (E = R + N + T) across five multi-context datasets, showing control-noise dominance in Tahoe-100M (60.8%) and Parse 10M (75.0%)." loading="lazy">
+                    <img src="figures/figure_3.png" alt="Figure 3: Shared control broadcast, Context-Shift Decomposition across five atlases, cell-line concentration in Tahoe-100M, and offset share across datasets." loading="lazy">
                 </div>
                 <p class="figure-caption">
-                    <strong>Figure 3.</strong> Exact Context-Shift Decomposition partitions per-context offsets into reproducible signal (R), control-pool noise (N), and treated variation (T), showing that control noise dominates shift energy in both cancer cell-line and primary immune screens.
+                    <strong>Figure 3.</strong> Every drug gets divided by the same DMSO or PBS control pool, so whatever wiggle lives in those control cells gets broadcast into every perturbation.
+                </p>
+
+                <ul class="panel-list">
+                    <li><span class="p-badge">a</span><div><strong>The broadcast mechanism:</strong> One noisy control offset <code>s_D,p(c)</code> enters Drug 1, Drug 2, ..., Drug <em>k</em> together. Because it never varies across drugs, uncentered LS happily rewards any prediction that accidentally tracks it; centered LS strips it out and isolates drug-by-context interaction signal.</div></li>
+                    <li><span class="p-badge">b</span><div><strong>Control noise dominates the energy budget:</strong> In Tahoe-100M, scored-plate DMSO noise eats <strong>60.8%</strong> of total shift energy (with <strong>47.3%</strong> coming from finite-cell sampling alone), capping any reproducible cross-plate signal at <strong>29.9%</strong>. In Parse 10M (primary human PBMC cytokines), PBS control noise eats <strong>75.0%</strong>, leaving only <strong>17.4%</strong> reproducible across donors. Even that reproducible minority showed zero FDR-significant Hallmark pathway enrichments, reflecting baseline cell-identity markers and generic stress programs rather than on-target pharmacology.</div></li>
+                    <li><span class="p-badge">c</span><div><strong>One cell line hogs the mic:</strong> Sorting Tahoe-100M's 49 cell lines by total shift energy exposes a heavily skewed tail. The single top cell line alone drives <strong>43.3%</strong> of the entire dataset's shift energy, which means pooled uncentered scores can swing wildly based on just a handful of noisy control pools.</div></li>
+                    <li><span class="p-badge">d</span><div><strong>Not every atlas is equally offset-heavy:</strong> Comparing the offset share <code>ω</code> across five atlases shows how different these benchmarks really are. Tahoe-100M hits <code>0.281</code> (nearly triple the <code>0.10</code> reference line), Parse 10M sits at <code>0.117</code>, OP3 at <code>0.098</code>, sci-Plex3 at <code>0.094</code>, and X-Atlas/Orion drops to <code>0.010</code>.</div></li>
+                </ul>
+
+                <p>
+                    That last panel made me pause. If offset share varies by nearly 30x across atlases, what about the <strong>half-cell ceiling gap</strong> from Figure 1? Was Tahoe-100M just an unusually messy outlier, or does every single-cell modality break in its own way? I ran the exact same audit across six multi-context datasets covering small molecules, cytokines, and CRISPRi to find out.
                 </p>
             </div>
         </section>
 
-        <!-- Section 4: Cross-Modal Inflation vs Collapse -->
-        <section id="cross-modal" class="guide-section">
+        <!-- Section 04 -->
+        <section id="s4" class="guide-section">
             <div class="guide-container">
-                <span class="guide-eyebrow">04 / Finding Four</span>
-                <h2>Low-power screens hide ceiling gaps by collapsing onto the floor</h2>
+                <span class="guide-eyebrow">04</span>
+                <h2>Low-power screens look "calibrated" only because everything shrinks to zero</h2>
                 <p>
-                    Auditing six multi-context datasets spanning small molecules, cytokines, and CRISPRi splits benchmarks into two opposite failure regimes. In well-powered chemical and cytokine screens (Tahoe-100M, OP3, and Parse 10M), half-cell ceilings consistently inflate interpolated DRF above biological replicates (+0.142 to +0.192 across WMSE and NIR).
+                    Extending the ceiling audit from Tahoe-100M to six multi-context atlases produced a picture that looks reassuring for about ten seconds and alarming once you check why. Well-powered screens and shallow screens don't agree: they fall into <strong>two completely opposite failure regimes</strong>.
                 </p>
                 <p>
-                    In lower-power screens (sci-Plex3 and X-Atlas/Orion), interpolated gaps drop near zero, creating the illusion of replicate agreement. In reality, <strong>69.8%</strong> of sci-Plex3 records and <strong>98.8%</strong> of X-Atlas/Orion records lack even a single statistically significant gene in the positive control, causing interpolation to shrink both positive controls directly onto the negative-control floor. Controlled nested downsampling reproduces this exact transition causally: subsampling Tahoe-100M to 50 cells per part or Parse 10M to 20 cells collapses the interpolated gap while plain replicate discrepancies remain large. Meanwhile, interpolation pushes metrics in opposite directions, raising WMSE DRF while lowering NIR DRF in every dataset.
+                    To verify that this split wasn't just a biology difference between CRISPRi and small molecules, I also ran controlled nested downsampling inside the well-powered atlases themselves, progressively throwing away cells until they matched the depth of the shallow screens.
                 </p>
 
                 <div class="figure-frame">
-                    <img src="figures/figure_4.png" alt="Figure 4: Cross-modal audit across six datasets contrasting half-cell ceiling inflation with low-power shrinkage collapse, nested downsampling curves, and asymmetric WMSE versus NIR interpolation shifts." loading="lazy">
+                    <img src="figures/figure_4.png" alt="Figure 4: Cross-modal audit across six datasets, zero-DEG shrinkage collapse, nested downsampling curves, and asymmetric WMSE versus NIR interpolation." loading="lazy">
                 </div>
                 <p class="figure-caption">
-                    <strong>Figure 4.</strong> Across modalities, adequate statistical power exposes half-cell ceiling inflation, whereas shallow cell depth collapses interpolated controls onto the negative floor and shifts WMSE and NIR in opposite directions.
+                    <strong>Figure 4.</strong> Strong screens reveal the ceiling inflation; shallow screens hide it by collapsing straight onto the floor.
+                </p>
+
+                <ul class="panel-list">
+                    <li><span class="p-badge">a</span><div><strong>A deceptive split in the room:</strong> In the well-powered chemical and cytokine screens (Tahoe-100M, OP3, and Parse 10M), half-cell ceilings consistently inflate interpolated DRF by <strong>+0.142 to +0.192</strong> across WMSE and NIR, comfortably above the <code>0.05</code> line. Meanwhile, K562 CRISPRi, sci-Plex3, and X-Atlas/Orion hug zero. On a naive summary slide, those lower three look wonderfully calibrated.</div></li>
+                    <li><span class="p-badge">b</span><div><strong>Nope, it's floor collapse:</strong> Plotting that same interpolated gap against the fraction of half-cell records with <strong>zero</strong> statistically significant genes exposes the trick immediately. In sci-Plex3, <strong>69.8%</strong> of records have zero significant genes; in X-Atlas/Orion, <strong>98.8%</strong> do. When nothing clears FDR, interpolation shrinks both the half-cell control and the replicate directly onto the negative-control floor. Zero minus zero looks like zero bias, even when the underlying screen has almost no detectable signal.</div></li>
+                    <li><span class="p-badge">c</span><div><strong>Break it on purpose to prove it:</strong> Downsampling Tahoe-100M (to 50 cells per part) and Parse 10M (to 20 cells per part) reproduces the exact same transition causally inside the same biology. As cell count falls, the interpolated gap smoothly collapses toward zero while the plain, unshrunk replicate discrepancy stays stubbornly large.</div></li>
+                    <li><span class="p-badge">d</span><div><strong>Shrinkage pushes metrics in opposite directions:</strong> Watch the half-cell dumbbells on the left and the replicate delta dots on the right. Turning on interpolation drops NIR sharply in every dataset (including VCC H1), and on biological replicates it systematically <em>raises</em> WMSE DRF (green circles, right of zero) while <em>lowering</em> NIR DRF (red squares, left of zero). One post-processing rule does not treat two metrics symmetrically.</div></li>
+                </ul>
+
+                <p>
+                    Whenever people walk through Figures 1 to 4, the next two engineering fixes come up within five minutes: <em>"Fine, just filter the benchmark down to the strongest perturbations!"</em> or <em>"Just sequence deeper treated and control pools next time!"</em> Both sound totally reasonable, so I tested both directly instead of taking them on faith.
                 </p>
             </div>
         </section>
 
-        <!-- Section 5: Why Shortcuts Fail -->
-        <section id="no-shortcut" class="guide-section">
+        <!-- Section 05 -->
+        <section id="s5" class="guide-section">
             <div class="guide-container">
-                <span class="guide-eyebrow">05 / Finding Five</span>
-                <h2>Neither strong-perturbation filtering nor larger control pools rescue half-cell ceilings</h2>
+                <span class="guide-eyebrow">05</span>
+                <h2>Two popular shortcuts, and why neither rescues a half-cell ceiling</h2>
                 <p>
-                    Two intuitive fixes are often proposed to salvage single-replicate benchmarks: keeping only the strongest perturbations, or sequencing more treated and control cells. Both fail when tested systematically.
+                    To test the strong-perturbation shortcut without circular leakage, I ranked records using an <strong>out-of-context effect size</strong> computed strictly from other cell lines or donors, then grouped them into quartiles (<code>Q1</code> weakest to <code>Q4</code> strongest). If filtering really solved the problem, the gap should shrink as we moved toward <code>Q4</code>.
                 </p>
                 <p>
-                    Stratifying records by a non-circular, out-of-context effect size (using only other contexts so no target cells leak into the strata) shows that interpolated WMSE inflation <strong>grows</strong> with effect strength, peaking in the strongest quartile (+0.295 in Tahoe-100M and +0.375 in Parse 10M). Strong perturbations clear the significance threshold and escape shrinkage, exposing the full same-sample variance. Across a two-dimensional design grid varying treated cells per part (20 to 200) and control cells per context (25 to 800), <strong>zero grid points</strong> simultaneously keep control sampling noise below 20%, preserve detection power in 95% of records, and hold ceiling inflation below 0.05.
+                    To test the sequencing-depth shortcut, I built a two-dimensional operating grid sweeping both treated cells per part (<code>m</code> from <code>20</code> to <code>200</code>) and control cells per context (<code>n_ctrl</code> from <code>25</code> to <code>800</code>), asking whether any cell-depth corner keeps all three error budgets under control simultaneously: calibration gap below <code>0.05</code>, detection power in <code>95%</code> of records, and control sampling noise (<code>N_samp/E</code>) below <code>20%</code>.
                 </p>
 
                 <div class="figure-frame">
-                    <img src="figures/figure_5.png" alt="Figure 5: Out-of-context effect-size quartiles showing inflation peaking on the strongest perturbations, and 2D (m, n_ctrl) design grids showing no operating point satisfies all tolerances simultaneously." loading="lazy">
+                    <img src="figures/figure_5.png" alt="Figure 5: Out-of-context effect-size quartiles and 2D treated-by-control cell depth grids for Tahoe-100M and Parse 10M." loading="lazy">
                 </div>
                 <p class="figure-caption">
-                    <strong>Figure 5.</strong> Strong perturbations intensify calibrated WMSE inflation once shrinkage relaxes, and no combination of treated and control cell depth satisfies noise, detection, and calibration tolerances together under half-cell ceilings.
+                    <strong>Figure 5.</strong> Filtering for strong hits makes ceiling inflation worse, and no cell-depth corner clears all three tolerances at once.
                 </p>
+
+                <ul class="panel-list">
+                    <li><span class="p-badge">a &amp; b</span><div><strong>Stronger drugs actually widen the gap:</strong> Move from <code>Q1</code> to <code>Q4</code> and watch the solid red line (interpolated WMSE gap). Instead of dropping, inflation <strong>climbs</strong> and peaks right in the strongest quartile at <strong>+0.295</strong> in Tahoe-100M (<strong>a</strong>) and <strong>+0.375</strong> in Parse 10M (<strong>b</strong>). That makes total sense in hindsight: strong perturbations clear the significance bar, turn off shrinkage, and expose the full unbuffered same-sample variance.</div></li>
+                    <li><span class="p-badge">c &amp; d</span><div><strong>The 2D trade-off grid has no sweet spot:</strong> Read the three heatmaps side by side for both Tahoe-100M (<strong>c</strong>) and Parse 10M (<strong>d</strong>): interpolated WMSE gap (left), zero-DEG half-cell fraction (middle), and control sampling noise <code>N_samp/E</code> (right). More treated cells improve detection power, but they push the ceiling gap upward. More control cells pull sampling noise down, but they barely dent the gap or the zero-DEG fraction. Across the entire grid, <strong>zero operating points</strong> meet noise, power, and calibration rules at the same time.</div></li>
+                </ul>
 
                 <div class="callout">
-                    <strong>Bottom Line:</strong> No universal correction factor transfers across single-cell atlases. Every unseen-context benchmark needs a dataset-level audit reported beside its leaderboard before models are credited with cross-context generalization.
+                    <strong>Putting all five figures together:</strong> There is no magic correction factor that transfers cleanly across perturbation atlases. If a benchmark doesn't have independent biological replicates, neither shrinkage, strong-hit filtering, nor deeper control pools fix the geometry. The only honest move is to run a dataset-level yardstick audit and print its diagnostics right next to the leaderboard.
                 </div>
+
+                <p>
+                    That led straight to the practical wrap-up below: turning all of these failure modes into a compact <strong>10-item checklist</strong> you can scan in two minutes, and packaging the exact computations into a small MIT-licensed CLI tool so anyone can audit a new dataset in ten seconds.
+                </p>
             </div>
         </section>
 
-        <!-- Section 6: Ten-Item Checklist -->
-        <section id="checklist" class="guide-section">
+        <!-- Section 06 -->
+        <section id="s6" class="guide-section">
             <div class="guide-container">
-                <span class="guide-eyebrow">06 / Practical Standard</span>
-                <h2>Ten-item pre-ranking reporting checklist</h2>
+                <span class="guide-eyebrow">06</span>
+                <h2>10 things I now check before believing a benchmark ranking</h2>
                 <p>
-                    To turn these diagnostics into routine benchmark hygiene, ten reporting items map directly onto the automated tables produced by <code>purbt-audit</code>.
+                    To keep myself honest (and make this easy to reuse), I boiled the audit down to ten reporting items. Every single one maps to a table produced automatically by <code>purbt-audit</code>.
                 </p>
 
                 <div class="checklist-grid">
@@ -612,7 +909,7 @@
                         <div class="check-idx">01</div>
                         <div class="check-body">
                             <h3>Positive control ceiling</h3>
-                            <p>Declare same-sample half-cell split versus independent biological replicate, and report the half-minus-replicate DRF gap with its 95% interval.</p>
+                            <p>State half-cell split vs. independent biological repeat, and report the gap with a 95% interval.</p>
                         </div>
                     </div>
 
@@ -620,7 +917,7 @@
                         <div class="check-idx">02</div>
                         <div class="check-body">
                             <h3>Replicate independence</h3>
-                            <p>State what truth and replicate share: wells, plates, physical well positions, control pools, donors, or sequencing libraries.</p>
+                            <p>Spell out what truth and replicate share: wells, plates, control pools, donors, or libraries.</p>
                         </div>
                     </div>
 
@@ -628,7 +925,7 @@
                         <div class="check-idx">03</div>
                         <div class="check-body">
                             <h3>Cell depth &amp; power</h3>
-                            <p>Report treated cells per scored part, control cells per context and unit, zero-DEG record fraction, and the 2D depth grid.</p>
+                            <p>Report treated cells per scored part, control cells per context, zero-DEG fraction, and the 2D depth grid.</p>
                         </div>
                     </div>
 
@@ -636,7 +933,7 @@
                         <div class="check-idx">04</div>
                         <div class="check-body">
                             <h3>Control interpolation</h3>
-                            <p>Report plain and shrunk controls side by side so low-power floor collapse is never misread as replicate agreement.</p>
+                            <p>Show plain and shrunk controls side by side so floor collapse never masquerades as agreement.</p>
                         </div>
                     </div>
 
@@ -644,7 +941,7 @@
                         <div class="check-idx">05</div>
                         <div class="check-body">
                             <h3>Negative control floor</h3>
-                            <p>Specify the exact lower anchor (training-context perturbation mean, leave-one-out same-context mean, or zero) and its unit side.</p>
+                            <p>Pin down the exact lower anchor (training-context drug mean, leave-one-out mean, or zero) and its unit side.</p>
                         </div>
                     </div>
 
@@ -652,7 +949,7 @@
                         <div class="check-idx">06</div>
                         <div class="check-body">
                             <h3>Context shifts &amp; CSD</h3>
-                            <p>Pair uncentered LS with centered LS, offset share, CSD shares (<code>N/E</code>, <code>R/E</code>, <code>N_samp/E</code>), and the one-offset reference.</p>
+                            <p>Pair uncentered LS with centered LS, offset share, CSD shares (<code>N/E</code>, <code>R/E</code>, <code>N_samp/E</code>), and the one-offset baseline.</p>
                         </div>
                     </div>
 
@@ -660,7 +957,7 @@
                         <div class="check-idx">07</div>
                         <div class="check-body">
                             <h3>Cell aggregation scale</h3>
-                            <p>Declare whether generated single cells are summarized via <code>log(mean)</code> or <code>mean(log)</code> and enforce the identical scale for truth and prediction.</p>
+                            <p>Declare <code>log(mean)</code> vs. <code>mean(log)</code> and enforce the exact same scale for truth and prediction.</p>
                         </div>
                     </div>
 
@@ -668,7 +965,7 @@
                         <div class="check-idx">08</div>
                         <div class="check-body">
                             <h3>Normalization &amp; pseudocount</h3>
-                            <p>Report library-size scaling, pseudocount value, HVG selection, and flag stability across alternative pseudocounts.</p>
+                            <p>Note library-size scaling, pseudocount, HVG choice, and stability across alternative pseudocounts.</p>
                         </div>
                     </div>
 
@@ -676,7 +973,7 @@
                         <div class="check-idx">09</div>
                         <div class="check-body">
                             <h3>Statistical unit &amp; CIs</h3>
-                            <p>Use two-way cluster bootstrap over contexts and perturbations, flag small context counts, and check both replicate directions.</p>
+                            <p>Use a <span class="term-tip" tabindex="0" data-tip="Two-way cluster bootstrap: resamples both contexts and perturbations together so confidence intervals do not pretend correlated rows are independent.">two-way cluster bootstrap</span> over contexts and perturbations, flag small context counts, and check both replicate directions.</p>
                         </div>
                     </div>
 
@@ -684,20 +981,20 @@
                         <div class="check-idx">10</div>
                         <div class="check-body">
                             <h3>Pre-specified provenance</h3>
-                            <p>Separate fixed thresholds, seeds, and splits chosen before scoring models from exploratory post-hoc diagnostics.</p>
+                            <p>Separate thresholds, seeds, and splits fixed before scoring models from post-hoc diagnostics.</p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Section 7: Quickstart -->
+        <!-- Section 07 -->
         <section id="quickstart" class="guide-section">
             <div class="guide-container">
-                <span class="guide-eyebrow">07 / Open-Source Toolkit</span>
-                <h2>Audit any perturbation dataset in ten seconds</h2>
+                <span class="guide-eyebrow">07</span>
+                <h2>Run the audit on your own dataset in ten seconds</h2>
                 <p>
-                    The open-source Python package <code>purbt-audit</code> (Python 3.11+, MIT license) automates these diagnostics from raw-count <code>AnnData</code> files or precomputed pseudobulk arrays and ships with two CC-BY-4.0 toy subsets for immediate verification.
+                    I wrapped all of this into a lightweight MIT-licensed Python package (<code>purbt-audit</code>, Python 3.11+). It reads raw-count <code>AnnData</code> files or precomputed pseudobulk arrays, and ships with two CC-BY-4.0 toy subsets so you can kick the tires right away.
                 </p>
 
                 <pre class="code-block"><code># Install from GitHub
@@ -715,15 +1012,58 @@ purbt-audit h5ad \
   --rep-col plate \
   --out my_audit</code></pre>
 
-                <div class="guide-actions" style="margin-top: 1.5rem;">
+                <div class="guide-actions" style="margin-top: 1.4rem;">
                     <a href="https://github.com/zqzneptune/Purbt-Audit" class="btn-primary" target="_blank" rel="noopener noreferrer">
                         <ion-icon name="logo-github"></ion-icon>
                         <span>Explore Purbt-Audit on GitHub</span>
                     </a>
                     <a href="https://github.com/zqzneptune/Purbt-Audit/blob/main/docs/CONCEPTS_AND_CHECKLIST.md" class="btn-secondary" target="_blank" rel="noopener noreferrer">
                         <ion-icon name="document-text-outline"></ion-icon>
-                        <span>Mathematical Specification</span>
+                        <span>Math &amp; Spec Docs</span>
                     </a>
+                </div>
+
+                <div class="share-box" role="region" aria-label="Share and Cite">
+                    <div class="share-row">
+                        <span class="share-title">Share or Cite</span>
+                        <div class="share-actions">
+                            <button type="button" class="copy-btn" data-copy="https://zqzneptune.github.io/cases/purbt-audit/">
+                                <ion-icon name="link-outline" aria-hidden="true"></ion-icon>
+                                <span>Copy Link</span>
+                            </button>
+                            <button type="button" class="copy-btn" data-copy="Zhang, Q. (2026). Mind the Gap: How controls, cell counts, and score definitions quietly bend perturbation benchmarks. Audit Notes #01. https://zqzneptune.github.io/cases/purbt-audit/">
+                                <ion-icon name="copy-outline" aria-hidden="true"></ion-icon>
+                                <span>Copy Citation</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="cite-text">Zhang, Q. (2026). Mind the Gap: How controls, cell counts, and score definitions quietly bend perturbation benchmarks. Audit Notes #01. https://zqzneptune.github.io/cases/purbt-audit/</p>
+                </div>
+
+                <div class="series-box" role="region" aria-label="Audit Notes Series">
+                    <div class="series-header">Audit Notes Series</div>
+                    <div class="series-grid">
+                        <div class="series-item current">
+                            <div class="series-num">#01 · Live</div>
+                            <div class="series-name">Mind the Gap: Perturbation Benchmarks</div>
+                            <div class="series-status">Dec 2026 · Toolkit v0.2.0</div>
+                        </div>
+                        <div class="series-item">
+                            <div class="series-num">#02 · Coming</div>
+                            <div class="series-name">Statistical Red Flags from Open Peer Review</div>
+                            <div class="series-status">Public review synthesis</div>
+                        </div>
+                        <div class="series-item">
+                            <div class="series-num">#03 · Coming</div>
+                            <div class="series-name">Plasma Proteomics Stratification Check</div>
+                            <div class="series-status">Public cohort audit</div>
+                        </div>
+                        <div class="series-item">
+                            <div class="series-num">#04+ · Coming</div>
+                            <div class="series-name">Public Trial Failure &amp; Validation Notes</div>
+                            <div class="series-status">5-gate briefs</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -792,6 +1132,57 @@ purbt-audit h5ad \
                 if (!header) return;
                 header.classList.toggle('scrolled', window.scrollY > 20);
             }, { passive: true });
+
+            document.querySelectorAll('.copy-btn').forEach((btn) => {
+                const label = btn.querySelector('span');
+                const defaultText = label ? label.textContent : '';
+                btn.addEventListener('click', () => {
+                    const text = btn.getAttribute('data-copy') || '';
+                    if (!text || !navigator.clipboard) return;
+                    navigator.clipboard.writeText(text).then(() => {
+                        btn.classList.add('copied');
+                        if (label) label.textContent = 'Copied';
+                        window.setTimeout(() => {
+                            btn.classList.remove('copied');
+                            if (label) label.textContent = defaultText;
+                        }, 1800);
+                    });
+                });
+            });
+
+            // Scroll-spy for fixed left TOC and mobile inline TOC
+            const tocSectionIds = ['s1', 's2', 's3', 's4', 's5', 's6', 'quickstart'];
+            const tocSections = tocSectionIds
+                .map((id) => document.getElementById(id))
+                .filter(Boolean);
+            const tocLinks = document.querySelectorAll('.side-toc-link, .toc-link');
+
+            function setActiveSection(activeId) {
+                tocLinks.forEach((link) => {
+                    link.classList.toggle('active', link.getAttribute('data-section') === activeId);
+                });
+            }
+
+            function updateActiveFromScroll() {
+                if (!tocSections.length) return;
+                const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+                if (nearBottom) {
+                    setActiveSection(tocSections[tocSections.length - 1].id);
+                    return;
+                }
+                const triggerY = window.scrollY + Math.min(220, window.innerHeight * 0.28);
+                let currentId = tocSections[0].id;
+                for (const section of tocSections) {
+                    if (section.offsetTop <= triggerY) {
+                        currentId = section.id;
+                    }
+                }
+                setActiveSection(currentId);
+            }
+
+            window.addEventListener('scroll', updateActiveFromScroll, { passive: true });
+            window.addEventListener('resize', updateActiveFromScroll, { passive: true });
+            updateActiveFromScroll();
         })();
     </script>
 </body>

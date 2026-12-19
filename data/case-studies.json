@@ -1,8 +1,8 @@
 [
     {
-        "title": "Why Virtual-Cell Leaderboards Disagree: Auditing Unseen-Context Perturbation Benchmarks",
+        "title": "Mind the Gap: How controls, cell counts, and score definitions quietly bend perturbation benchmarks",
         "date": "2026-12-16",
-        "description": "Technical digest across six multi-context perturbation atlases showing how same-sample ceilings, control-pool noise (CSD: E = R + N + T), low-power shrinkage collapse, and cell aggregation shape benchmark scores, paired with purbt-audit.",
+        "description": "Audit Notes #01 across six multi-context perturbation atlases showing how same-sample ceilings, shared control-pool noise (CSD: E = R + N + T), low-power shrinkage collapse, and cell aggregation bend leaderboards, paired with purbt-audit.",
         "tags": [
             "Single-cell RNA-seq",
             "Perturbation",

@@ -36,6 +36,144 @@
     <!-- Ionicons -->
     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
     <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+    <style>
+        .featured-hero {
+            padding: 2.25rem 0 0.75rem;
+        }
+
+        .featured-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+            gap: 2rem;
+            align-items: center;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg, 18px);
+            padding: 2rem 2.25rem;
+            box-shadow: var(--shadow-md, 0 10px 30px rgba(15, 23, 42, 0.08));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .featured-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: var(--accent);
+        }
+
+        .featured-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            background: var(--accent-subtle);
+            border: 1px solid var(--accent-border);
+            padding: 0.28rem 0.68rem;
+            border-radius: var(--radius-full);
+            margin-bottom: 0.95rem;
+        }
+
+        .featured-title {
+            font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -0.028em;
+            color: var(--text-primary);
+            margin: 0 0 0.5rem;
+        }
+
+        .featured-sub {
+            font-size: 1.06rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.4;
+            margin: 0 0 0.75rem;
+        }
+
+        .featured-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.62;
+            margin: 0 0 1.35rem;
+            max-width: 560px;
+        }
+
+        .featured-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .featured-link-muted {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 0.62rem 1rem;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-color);
+            background: var(--bg-elevated);
+            transition: all var(--transition-fast);
+        }
+
+        .featured-link-muted:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .featured-preview {
+            display: block;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.55rem;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .featured-preview:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        .featured-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .featured-preview-cap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.45rem;
+            padding: 0 0.15rem;
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.7rem;
+            color: #475569;
+        }
+
+        @media (max-width: 900px) {
+            .featured-card {
+                grid-template-columns: 1fr;
+                padding: 1.5rem 1.35rem;
+                gap: 1.35rem;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -69,6 +207,42 @@
     </header>
 
     <main id="main-content">
+        <!-- Featured Audit Notes Hero -->
+        <section class="featured-hero" aria-label="Featured Audit Note">
+            <div class="container">
+                <div class="featured-card fade-in-up">
+                    <div class="featured-copy">
+                        <div class="featured-eyebrow">
+                            <span class="pulse-dot" aria-hidden="true"></span>
+                            <span>New · Audit Notes #01 · Dec 2026</span>
+                        </div>
+                        <h1 class="featured-title">Mind the Gap</h1>
+                        <p class="featured-sub">How controls, cell counts, and score definitions quietly bend perturbation benchmarks.</p>
+                        <p class="featured-desc">
+                            Before blaming virtual-cell models for disagreeing leaderboards, I inspected the ruler across six multi-context atlases. Turns out a same-sample ceiling can inflate scores enough to let simple ridge regression outscore a real biological repeat.
+                        </p>
+                        <div class="featured-actions">
+                            <a href="cases/purbt-audit/index.html" class="btn-primary">
+                                Read Audit Notes #01 <ion-icon name="arrow-forward-outline"></ion-icon>
+                            </a>
+                            <a href="https://github.com/zqzneptune/Purbt-Audit" class="featured-link-muted" target="_blank" rel="noopener noreferrer">
+                                <ion-icon name="logo-github"></ion-icon>
+                                <span>purbt-audit v0.2.0</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <a href="cases/purbt-audit/index.html" class="featured-preview" aria-label="Open Mind the Gap audit notes">
+                        <img src="cases/purbt-audit/figures/figure_1.png" alt="Preview of Figure 1 from Mind the Gap: half-cell ceiling versus biological replicate plate in Tahoe-100M.">
+                        <div class="featured-preview-cap">
+                            <span>6 Atlases · 5 Figures · 10-Point Checklist</span>
+                            <span>~5 min read →</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
         <!-- Hero Section -->
         <section id="about" class="hero" aria-label="About Qingzhou Zhang">
             <div class="container">
@@ -78,7 +252,7 @@
                             <span class="pulse-dot" aria-hidden="true"></span>
                             <span>Computational Biology · Open to Advisory</span>
                         </div>
-                        <h1 class="name">Dr. Qingzhou Zhang</h1>
+                        <h2 class="name">Dr. Qingzhou Zhang</h2>
                         <h2 class="title">Computational Systems Biologist & Bioinformatician</h2>
                         <p class="bio">
                             I design computational methods that extract biological signal from single-cell and spatial transcriptomics data, turning raw sequencing runs into mechanistic insight about how cells organize, communicate, and fail in disease.
